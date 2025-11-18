@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文案扩写小工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #555;
+            font-weight: bold;
+        }
+
+        #inputText {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        #inputText:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        #generateBtn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: transform 0.2s;
+        }
+
+        #generateBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        #generateBtn:active {
+            transform: translateY(0);
+        }
+
+        .output-section {
+            margin-top: 30px;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+        }
+
+        .card-content {
+            color: #333;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .card.style1 {
+            border-color: #667eea;
+        }
+
+        .card.style2 {
+            border-color: #f093fb;
+        }
+
+        .card.style3 {
+            border-color: #4facfe;
+        }
+
+        .card.style1 .card-title {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .card.style2 .card-title {
+            color: #f093fb;
+            border-bottom-color: #f093fb;
+        }
+
+        .card.style3 .card-title {
+            color: #4facfe;
+            border-bottom-color: #4facfe;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✨ 文案扩写工具</h1>
+        
+        <div class="input-section">
+            <label for="inputText">请输入一句话：</label>
+            <textarea id="inputText" placeholder="例如：今天天气真好"></textarea>
+            <button id="generateBtn" onclick="generateTexts()">生成多种风格文案</button>
+        </div>
+
+        <div class="output-section">
+            <div id="cardsContainer" class="cards-container hidden">
+                <div class="card style1">
+                    <div class="card-title">📝 正式风格</div>
+                    <div class="card-content" id="outputFormal"></div>
+                </div>
+                <div class="card style2">
+                    <div class="card-title">🎨 轻松风格</div>
+                    <div class="card-content" id="outputCasual"></div>
+                </div>
+                <div class="card style3">
+                    <div class="card-title">💫 文艺风格</div>
+                    <div class="card-content" id="outputArt"></div>
+                </div>
+                <div class="card style4">
+                    <div class="card-title">⚡ 励志风格</div>
+                    <div class="card-content" id="outputInspire"></div>
+                </div>
+                <div class="card style5">
+                    <div class="card-title">🔬 科普风格</div>
+                    <div class="card-content" id="outputScience"></div>
+                </div>
+                <div class="card style6">
+                    <div class="card-title">😄 幽默风格</div>
+                    <div class="card-content" id="outputHumor"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generateTexts() {
+            const inputText = document.getElementById('inputText').value.trim();
+            if (!inputText) {
+                alert('请输入一句话！');
+                return;
+            }
+
+            const generators = [
+                { id: 'outputFormal', fn: generateFormalStyle },
+                { id: 'outputCasual', fn: generateCasualStyle },
+                { id: 'outputArt', fn: generateLiteraryStyle },
+                { id: 'outputInspire', fn: generateInspireStyle },
+                { id: 'outputScience', fn: generateScienceStyle },
+                { id: 'outputHumor', fn: generateHumorStyle }
+            ];
+
+            generators.forEach(({ id, fn }) => {
+                document.getElementById(id).textContent = fn(inputText);
+            });
+
+            document.getElementById('cardsContainer').classList.remove('hidden');
+        }
+
+        function randomPick(list) {
+            return list[Math.floor(Math.random() * list.length)];
+        }
+
+        function generateFormalStyle(text) {
+            const templates = [
+                `在当今快速演进的环境中，${text}已不仅是情绪表达，更是判断趋势的重要指标。我们需要从战略层面审视这一现象，以便制定更加稳健的行动路径。`,
+                `围绕“${text}”展开的讨论，正在提示我们：唯有在系统化思考的基础上，才能将这份感受转化为可持续的成果。`,
+                `${text} 所传递的讯号，提醒我们在制定方案时应兼顾长期价值与现实需求，从而创造更具弹性的解决思路。`
+            ];
+            return randomPick(templates);
+        }
+
+        function generateCasualStyle(text) {
+            const templates = [
+                `提到${text}，整个人瞬间就放松了！找个舒适的角落，配上一杯喜欢的饮料，就能把这个氛围无限拉长。`,
+                `${text} 真的好治愈，像是生活突然弹出的惊喜。放慢脚步，好好享受这份小确幸吧～`,
+                `谁懂啊，${text}简直就是今天的快乐泉源！分享给好朋友，让好心情一起加倍。`
+            ];
+            return randomPick(templates);
+        }
+
+        function generateLiteraryStyle(text) {
+            const templates = [
+                `当细碎的光落在指尖，${text}像悄然盛开的花，轻轻叩响心湖，在温柔的涟漪里写下一句句柔软的诗。`,
+                `在漫长的日记里，${text}是一段潜藏的注脚，静静等着被翻阅，只要轻轻触碰，便能唤醒所有的温度。`,
+                `${text}仿佛有重量，坠在黄昏的余晖里，带着一丝远方的风，让人想把世界放慢，再听一遍时间的回声。`
+            ];
+            return randomPick(templates);
+        }
+
+        function generateInspireStyle(text) {
+            const templates = [
+                `${text} 是一次很好的提醒：所有改变都从一个小小的念头开始。坚持下一步，你会发现自己比想象中更有力量。`,
+                `别小看${text}带来的触动，它可能就是引爆行动的火花。趁热去做，未来的你会感谢现在的果断。`,
+                `当你认真对待${text}这一刻，就已经在悄悄成长。继续向前吧，所有努力都会汇成“一定能做到”的证据。`
+            ];
+            return randomPick(templates);
+        }
+
+        function generateScienceStyle(text) {
+            const templates = [
+                `如果从行为心理学角度拆解${text}，它本质上体现了情绪与外界刺激的正反馈：感知——判断——反应——强化，这条路径越走越顺。`,
+                `${text}背后映射的是大脑奖赏系统的即时回馈，尤其与多巴胺分泌有关。所以我们会自然想要延长这种体验。`,
+                `用一个生活化的科学比喻：${text}就像神经网络的加权信号，只要持续输入正面刺激，就能不断优化“好心情”的输出。`
+            ];
+            return randomPick(templates);
+        }
+
+        function generateHumorStyle(text) {
+            const templates = [
+                `${text} 这件事一说出口，快乐像 Wi-Fi 一样满格。要是再配上一点零食，今天的“快乐套餐”就算齐活啦！`,
+                `你知道吗？${text}已经被列入今天的“开心黑名单”，因为它让人笑得毫无防备。`,
+                `最新研究表明：想到${text}的人会莫名嘴角上扬，副作用是忍不住想分享，建议酌情扩散。`
+            ];
+            return randomPick(templates);
+        }
+
+        document.getElementById('inputText').addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                generateTexts();
+            }
+        });
+    </script>
+</body>
+</html>
